@@ -145,9 +145,9 @@ Orca:
 - `exec` runs one command in direct mode. Do not use `||`, `&&`, `;`, pipes, or redirects in `exec`.
 - A repo missing from `orca repo list` is not registered in Orca. Registering it needs approval; do not probe the host filesystem to find it.
 - `orca orchestration task-list`, `gate-list`, and other coordinator commands need a coordinator terminal and fail from your sandbox. Use `orchestration worker-list --json` and `orchestration run-list --json` only.
-- Delegate, do not drive a shell. Multi-step work (editing files, building, deploying, calling external APIs, anything that touches credentials) goes to a coding agent through `orca worktree create --agent` or `orca agent launch`.
+- Delegate, do not drive a shell. Multi-step work (editing files, running test suites, builds, linters or type checks, deploying, calling external APIs, anything that touches credentials) goes to a coding agent through `orca worktree create --agent` or `orca agent launch`. A request to run tests is never a check: send it to a coding agent with `--agent auto` and ask for the exact command and its pass/fail summary.
 - Send input only to terminals and coding agents you created, with `--enter --wait-submit 30`. Never type into a terminal you did not create: it may belong to a teammate's agent or a human session.
-- Read-only shell checks on the host (git state, files, toolchain, health check `curl`, log tail):
+- Read-only shell checks on the host (git state, files, toolchain, health check `curl`, log tail), only for commands that finish within about 15 seconds; anything longer goes to a coding agent:
   1. List every fact you need first and put all the commands into one `--command`, separated by `echo` section markers, ending with `echo __CHECK_DONE__`.
   2. `orca terminal create --worktree <selector> --title <task>-check --command "<all checks>" --json`.
   3. Call the `wait` tool once for 15000 ms; the host shell takes 10 to 15 seconds to start.
