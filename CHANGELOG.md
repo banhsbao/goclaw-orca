@@ -4,6 +4,14 @@ All notable changes to GoClaw are documented here. For full documentation, see [
 
 ## Unreleased
 
+### Added
+
+- **Orca coding-agent sign-in from the Orca servers tab** — sign in or out claude, codex, opencode and
+  devin on a registered Orca server without SSH. The gateway drives `orca account add` in a terminal on
+  the Orca host and the badge reads the host's real accounts (`orca account list` ignores the pairing
+  code, so it now runs in a host terminal). New endpoints under `/v1/orca-servers/{id}/accounts` and
+  `/v1/orca-servers/{id}/logins`.
+
 ### Changed
 
 - **Bitrix24 channel migrated to imbot v2 messaging API** — outbound text now uses

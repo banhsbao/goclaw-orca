@@ -114,5 +114,54 @@
       "planningLimit": "只能有一个 Planning 代理",
       "descriptionTooLong": "描述最多 {{maxLen}} 个字符"
     }
+  },
+  "login": {
+    "signIn": "登录",
+    "title": "在 {{label}} 上登录编码代理",
+    "description": "在 Orca 主机上登录代理。打开链接，在浏览器中完成后，将代码粘贴回此处。",
+    "label": "账号标签（可选）",
+    "start": "开始",
+    "cancel": "取消登录",
+    "close": "关闭",
+    "again": "重试",
+    "copy": "复制",
+    "openLink": "打开登录链接",
+    "deviceCode": "设备码",
+    "inputPlaceholder": "在此粘贴代码",
+    "send": "发送",
+    "showOutput": "显示输出",
+    "hideOutput": "隐藏输出",
+    "fallbackHint": "或在 Orca 主机上运行以下命令，然后重新检查：",
+    "recheck": "重新检查",
+    "removeAccount": "移除账号",
+    "removeTitle": "移除账号",
+    "removeDescription": "从 Orca 主机移除此 {{agent}} 账号？",
+    "removeFailed": "无法移除账号",
+    "state": {
+      "starting": "正在启动登录...",
+      "awaiting_browser": "等待你在浏览器中完成...",
+      "awaiting_input": "等待你从浏览器复制的代码。",
+      "succeeded": "已登录。",
+      "failed": "登录失败。",
+      "expired": "登录已过期。"
+    }
+  },
+  "quota": {
+    "open": "查看配额",
+    "title": "{{label}} 上的使用配额",
+    "description": "此 Orca 主机上已登录的编码代理的速率限制用量。",
+    "loading": "正在加载配额...",
+    "empty": "没有带配额数据的已登录编码代理。",
+    "noData": "无配额数据",
+    "noWindows": "未报告配额窗口",
+    "refresh": "刷新",
+    "used": "已使用 {{percent}}%",
+    "updatedAt": "更新于 {{time}}",
+    "windows": {
+      "session": "会话",
+      "weekly": "每周",
+      "monthly": "每月",
+      "fableWeekly": "Fable 每周"
+    }
   }
 }

@@ -332,6 +332,89 @@
         }
       }
     },
+    "/v1/orca-servers/{id}/accounts": {
+      "get": {
+        "tags": ["Orca Servers"],
+        "summary": "List coding-agent accounts on the Orca host",
+        "description": "Runs `orca account list --json` in a terminal on the Orca host and returns `{agents: {claude|codex|opencode|devin: {accounts, activeAccountId, signedIn}}, rateLimits: {agent: {status, session?, weekly?, monthly?, fableWeekly?, error?, updatedAt}}}`. `rateLimits` only lists agents with quota data (percent used per window).",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Accounts per agent" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "Server not healthy, host has no worktree, or a login is already running for this agent" },
+          "502": { "description": "Orca host command failed" }
+        }
+      }
+    },
+    "/v1/orca-servers/{id}/accounts/{agent}/{accountId}": {
+      "delete": {
+        "tags": ["Orca Servers"],
+        "summary": "Remove an opencode or devin account on the Orca host",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }, { "name": "agent", "in": "path", "required": true, "schema": { "type": "string", "enum": ["opencode", "devin"] } }, { "name": "accountId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "204": { "description": "Removed" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "Server not healthy, host has no worktree, or a login is already running for this agent" },
+          "502": { "description": "Orca host command failed" }
+        }
+      }
+    },
+    "/v1/orca-servers/{id}/logins": {
+      "post": {
+        "tags": ["Orca Servers"],
+        "summary": "Start a coding-agent sign-in on the Orca host",
+        "description": "Opens a terminal on the Orca host running `orca account add --agent <agent>`. Sessions are in-memory, expire after 10 minutes, and only one runs per server and agent. Poll the returned `sessionId`.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["agent"], "properties": { "agent": { "type": "string", "enum": ["claude", "codex", "opencode", "devin"] }, "label": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,32}$" } } } } } },
+        "responses": {
+          "201": { "description": "Login session (state `starting`)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrcaLogin" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "Server not healthy, host has no worktree, or a login is already running for this agent" },
+          "502": { "description": "Orca host command failed" }
+        }
+      }
+    },
+    "/v1/orca-servers/{id}/logins/{sid}": {
+      "get": {
+        "tags": ["Orca Servers"],
+        "summary": "Poll a sign-in session",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }, { "name": "sid", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Current state", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrcaLogin" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "Server not healthy, host has no worktree, or a login is already running for this agent" },
+          "502": { "description": "Orca host command failed" }
+        }
+      },
+      "delete": {
+        "tags": ["Orca Servers"],
+        "summary": "Cancel a sign-in session and close its terminal",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }, { "name": "sid", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "204": { "description": "Cancelled" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/orca-servers/{id}/logins/{sid}/input": {
+      "post": {
+        "tags": ["Orca Servers"],
+        "summary": "Send pasted text (auth code) to the sign-in terminal",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }, { "name": "sid", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string", "maxLength": 2048 } } } } } },
+        "responses": {
+          "204": { "description": "Sent" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "Server not healthy, host has no worktree, or a login is already running for this agent" },
+          "502": { "description": "Orca host command failed" }
+        }
+      }
+    },
     "/v1/api-keys": {
       "get": {
         "tags": ["API Keys"],
@@ -10931,6 +11014,20 @@
               }
             }
           }
+        }
+      },
+      "OrcaLogin": {
+        "type": "object",
+        "properties": {
+          "sessionId": { "type": "string", "format": "uuid" },
+          "agent": { "type": "string" },
+          "state": { "type": "string", "enum": ["starting", "awaiting_browser", "awaiting_input", "succeeded", "failed", "expired"] },
+          "url": { "type": "string" },
+          "code": { "type": "string" },
+          "promptsInput": { "type": "boolean" },
+          "tail": { "type": "string", "description": "Redacted, size-capped terminal output" },
+          "error": { "type": "string" },
+          "command": { "type": "string", "description": "The command to run manually on the Orca host" }
         }
       },
       "OrcaServer": {

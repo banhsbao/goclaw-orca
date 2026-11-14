@@ -22,6 +22,7 @@ type OrcaServersHandler struct {
 	servers     store.OrcaServerStore
 	tenantStore store.TenantStore
 	checker     *orcaserver.Checker
+	logins      *orcaserver.LoginManager
 }
 
 func NewOrcaServersHandler(servers store.OrcaServerStore, tenants store.TenantStore, checker *orcaserver.Checker) *OrcaServersHandler {
@@ -36,6 +37,9 @@ func (h *OrcaServersHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /v1/orca-servers/{id}", h.auth(h.handleDelete))
 	mux.HandleFunc("POST /v1/orca-servers/{id}/check", h.auth(h.handleCheck))
 	mux.HandleFunc("PUT /v1/orca-servers/{id}/agents", h.auth(h.handleUpdateAgents))
+	if h.logins != nil {
+		h.registerLoginRoutes(mux)
+	}
 }
 
 func (h *OrcaServersHandler) auth(next http.HandlerFunc) http.HandlerFunc {

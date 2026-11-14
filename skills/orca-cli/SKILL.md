@@ -54,6 +54,7 @@ agent sandbox, against either the local Orca runtime or a paired remote one.
   not `orca --json status`); leading flags other than `--server` are blocked. `serve`, `open`,
   `environment`, `account` (except `account list`), `computer`, `diagnostics`,
   `skills install|update|share`, and `orchestration reset` are blocked.
+  Coding-agent sign-in is done by the operator from the Orca Servers tab, not by this tool.
 - If `orca` is missing, or `status` reports a missing credential or an unreachable runtime,
   tell the user what to set up (CLI in the image, `orca` credential or an entry on the Orca Servers page, sandbox network access
   to the Orca server) instead of retrying.

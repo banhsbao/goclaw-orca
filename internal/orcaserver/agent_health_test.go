@@ -2,6 +2,7 @@ package orcaserver
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -65,13 +66,19 @@ func signedInFixture(t *testing.T) string {
 func installAccountOrca(t *testing.T, statusJSON, accountJSON string) string {
 	t.Helper()
 	counter := filepath.Join(t.TempDir(), "account-calls")
-	acc := filepath.Join(t.TempDir(), "accounts.json")
-	if err := os.WriteFile(acc, []byte(accountJSON), 0o644); err != nil {
+	readFile := filepath.Join(t.TempDir(), "read.json")
+	tail, _ := json.Marshal(strings.Split(accountJSON, "\n"))
+	read := `{"ok":true,"result":{"terminal":{"status":"running","tail":` + string(tail) + `,"nextCursor":"1"}}}`
+	if err := os.WriteFile(readFile, []byte(read), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	installFakeOrca(t, `case "$1 $2" in
 "status --json") echo '`+statusJSON+`' ;;
-"account list") echo x >> `+counter+`; cat `+acc+` ;;
+"worktree list") echo '{"ok":true,"result":{"worktrees":[{"path":"/w","isMainWorktree":true}]}}' ;;
+"terminal create") echo '{"ok":true,"result":{"terminal":{"handle":"term_x"}}}' ;;
+"terminal send") echo x >> `+counter+`; echo '{"ok":true,"result":{}}' ;;
+"terminal read") cat `+readFile+` ;;
+"terminal close") echo '{"ok":true,"result":{}}' ;;
 esac
 `)
 	return counter

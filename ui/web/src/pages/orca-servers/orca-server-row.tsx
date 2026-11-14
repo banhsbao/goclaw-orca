@@ -1,10 +1,11 @@
-import { Bot, Pencil, Play, Trash2 } from "lucide-react";
+import { Bot, Gauge, KeyRound, Pencil, Play, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { formatRelativeTime } from "@/lib/format";
 import type { OrcaServer } from "./hooks/use-orca-servers";
 import { OrcaServerStatusBadge } from "./orca-server-status-badge";
 import { OrcaAgentHealthBadge } from "./orca-agent-health-badge";
+import { isSignedOutHealth, LOGIN_AGENTS, type LoginAgent } from "./orca-agent-login-helpers";
 
 interface OrcaServerRowProps {
   server: OrcaServer;
@@ -13,9 +14,11 @@ interface OrcaServerRowProps {
   onEdit: () => void;
   onEditAgents: () => void;
   onDelete: () => void;
+  onSignIn: (agent?: LoginAgent) => void;
+  onQuotas: () => void;
 }
 
-export function OrcaServerRow({ server, checking, onCheck, onEdit, onEditAgents, onDelete }: OrcaServerRowProps) {
+export function OrcaServerRow({ server, checking, onCheck, onEdit, onEditAgents, onDelete, onSignIn, onQuotas }: OrcaServerRowProps) {
   const { t } = useTranslation("orca-servers");
   const time = (v: string | null) => (v ? formatRelativeTime(v) : t("never"));
 
@@ -34,9 +37,20 @@ export function OrcaServerRow({ server, checking, onCheck, onEdit, onEditAgents,
       <td className="px-4 py-3">
         {server.agents?.length ? (
           <div className="flex max-w-[260px] flex-wrap gap-1">
-            {server.agents.map((a) => (
-              <OrcaAgentHealthBadge key={a.key} label={a.key} health={server.agent_health?.[a.key]} disabled={!a.enabled} />
-            ))}
+            {server.agents.map((a) => {
+              const health = server.agent_health?.[a.key];
+              const loginAgent = LOGIN_AGENTS.find((x) => x === a.agent);
+              return (
+                <span key={a.key} className="inline-flex items-center gap-1">
+                  <OrcaAgentHealthBadge label={a.key} health={health} disabled={!a.enabled} />
+                  {loginAgent && isSignedOutHealth(health?.error) && (
+                    <button type="button" className="text-xs text-primary underline" onClick={() => onSignIn(loginAgent)}>
+                      {t("login.signIn")}
+                    </button>
+                  )}
+                </span>
+              );
+            })}
           </div>
         ) : (
           <span className="block max-w-[200px] text-xs text-muted-foreground">{t("agents.emptyHint")}</span>
@@ -58,6 +72,14 @@ export function OrcaServerRow({ server, checking, onCheck, onEdit, onEditAgents,
         <Button variant="ghost" size="sm" onClick={onCheck} disabled={checking} className="gap-1">
           <Play className="h-3.5 w-3.5" />
           {t("checkNow")}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => onSignIn()} className="gap-1">
+          <KeyRound className="h-3.5 w-3.5" />
+          {t("login.signIn")}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onQuotas} className="gap-1">
+          <Gauge className="h-3.5 w-3.5" />
+          {t("quota.open")}
         </Button>
         <Button variant="ghost" size="sm" onClick={onEditAgents} className="gap-1">
           <Bot className="h-3.5 w-3.5" />

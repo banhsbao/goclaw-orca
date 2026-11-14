@@ -57,12 +57,21 @@ func parseAccountList(raw []byte) (map[string]agentAuth, bool) {
 	return auth, true
 }
 
-func (c *Checker) accountAuth(ctx context.Context, code string) (map[string]agentAuth, bool) {
-	res, err := c.run(ctx, code, "account", "list", "--json")
-	if err != nil || res.timedOut {
+func (c *Checker) accountList(ctx context.Context, code string) ([]byte, bool) {
+	raw, err := c.runOnHost(ctx, code, "orca account list --json")
+	if err != nil {
+		slog.Warn("orca_server.account_probe_failed", "error", err)
 		return nil, false
 	}
-	return parseAccountList(res.stdout)
+	return raw, true
+}
+
+func (c *Checker) accountAuth(ctx context.Context, code string) (map[string]agentAuth, bool) {
+	raw, ok := c.accountList(ctx, code)
+	if !ok {
+		return nil, false
+	}
+	return parseAccountList(raw)
 }
 
 func nextAgentHealth(cur store.OrcaAgentHealth, a store.OrcaAgentConfig, serverHealthy, reset bool,

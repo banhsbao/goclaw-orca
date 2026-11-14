@@ -114,5 +114,54 @@
       "planningLimit": "Chỉ được một agent Planning",
       "descriptionTooLong": "mô tả tối đa {{maxLen}} ký tự"
     }
+  },
+  "login": {
+    "signIn": "Đăng nhập",
+    "title": "Đăng nhập coding agent trên {{label}}",
+    "description": "Đăng nhập agent trên máy chủ Orca. Mở liên kết, hoàn tất trên trình duyệt rồi dán mã (nếu có) vào đây.",
+    "label": "Nhãn tài khoản (tùy chọn)",
+    "start": "Bắt đầu",
+    "cancel": "Hủy đăng nhập",
+    "close": "Đóng",
+    "again": "Thử lại",
+    "copy": "Sao chép",
+    "openLink": "Mở liên kết đăng nhập",
+    "deviceCode": "Mã thiết bị",
+    "inputPlaceholder": "Dán mã vào đây",
+    "send": "Gửi",
+    "showOutput": "Hiện đầu ra",
+    "hideOutput": "Ẩn đầu ra",
+    "fallbackHint": "Hoặc chạy lệnh này trên máy chủ Orca rồi kiểm tra lại:",
+    "recheck": "Kiểm tra lại",
+    "removeAccount": "Xóa tài khoản",
+    "removeTitle": "Xóa tài khoản",
+    "removeDescription": "Xóa tài khoản {{agent}} này khỏi máy chủ Orca?",
+    "removeFailed": "Không thể xóa tài khoản",
+    "state": {
+      "starting": "Đang bắt đầu đăng nhập...",
+      "awaiting_browser": "Đang chờ bạn hoàn tất trên trình duyệt...",
+      "awaiting_input": "Đang chờ mã bạn sao chép từ trình duyệt.",
+      "succeeded": "Đã đăng nhập.",
+      "failed": "Đăng nhập thất bại.",
+      "expired": "Phiên đăng nhập đã hết hạn."
+    }
+  },
+  "quota": {
+    "open": "Kiểm tra hạn mức",
+    "title": "Hạn mức sử dụng trên {{label}}",
+    "description": "Mức dùng giới hạn tốc độ của các coding agent đã đăng nhập trên máy chủ Orca này.",
+    "loading": "Đang tải hạn mức...",
+    "empty": "Chưa có coding agent nào đã đăng nhập có dữ liệu hạn mức.",
+    "noData": "Không có dữ liệu hạn mức",
+    "noWindows": "Không có khung hạn mức nào được báo cáo",
+    "refresh": "Làm mới",
+    "used": "Đã dùng {{percent}}%",
+    "updatedAt": "Cập nhật {{time}}",
+    "windows": {
+      "session": "Phiên",
+      "weekly": "Hàng tuần",
+      "monthly": "Hàng tháng",
+      "fableWeekly": "Fable hàng tuần"
+    }
   }
 }

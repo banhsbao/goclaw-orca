@@ -391,6 +391,9 @@ const (
 
 	MsgSecureCLILabelInvalid       = "error.secure_cli_label_invalid"
 	MsgSecureCLILabelLimit         = "error.secure_cli_label_limit"
+	MsgOrcaLoginBusy               = "error.orca_login_busy"
+	MsgOrcaLoginHostUnavailable    = "error.orca_login_host_unavailable"
+	MsgOrcaLoginNoWorktree         = "error.orca_login_no_worktree"
 	MsgSecureCLIDescriptionTooLong = "error.secure_cli_description_too_long"
 
 	MsgOrcaAgentsTooMany      = "error.orca_agents_too_many"

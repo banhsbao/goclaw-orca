@@ -11,12 +11,15 @@ import { useDeferredLoading } from "@/hooks/use-deferred-loading";
 import { useOrcaServers, type OrcaServer } from "./hooks/use-orca-servers";
 import { OrcaServerFormDialog } from "./orca-server-form-dialog";
 import { OrcaServerRow } from "./orca-server-row";
+import { OrcaQuotaDialog } from "./orca-quota-dialog";
+import { OrcaAgentLoginDialog } from "./orca-agent-login-dialog";
+import type { LoginAgent } from "./orca-agent-login-helpers";
 import { OrcaServerAgentsEditor } from "./orca-server-agents-editor";
 import { buildOrcaServerCreatePayload, buildOrcaServerUpdatePayload } from "./orca-server-form-helpers";
 
 export function OrcaServersPage() {
   const { t } = useTranslation("orca-servers");
-  const { servers, loading, createServer, updateServer, updateAgents, deleteServer, checkServer, checkAll } = useOrcaServers();
+  const { servers, loading, createServer, updateServer, updateAgents, deleteServer, checkServer, checkAll, refresh } = useOrcaServers();
 
   const isEmpty = servers.length === 0;
   const showSkeleton = useDeferredLoading(loading && isEmpty);
@@ -25,6 +28,8 @@ export function OrcaServersPage() {
   const [editTarget, setEditTarget] = useState<OrcaServer | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<OrcaServer | null>(null);
   const [agentsTarget, setAgentsTarget] = useState<OrcaServer | null>(null);
+  const [loginTarget, setLoginTarget] = useState<{ server: OrcaServer; agent?: LoginAgent } | null>(null);
+  const [quotaTarget, setQuotaTarget] = useState<OrcaServer | null>(null);
   const [checkingIds, setCheckingIds] = useState<Set<string>>(new Set());
   const [checkingAll, setCheckingAll] = useState(false);
   const checkAllSpinning = useMinLoading(checkingAll);
@@ -116,6 +121,8 @@ export function OrcaServersPage() {
                     onEdit={() => openEdit(server)}
                     onEditAgents={() => setAgentsTarget(server)}
                     onDelete={() => setDeleteTarget(server)}
+                    onSignIn={(agent) => setLoginTarget({ server, agent })}
+                    onQuotas={() => setQuotaTarget(server)}
                   />
                 ))}
               </tbody>
@@ -146,6 +153,25 @@ export function OrcaServersPage() {
           server={agentsTarget}
           onOpenChange={(v) => { if (!v) setAgentsTarget(null); }}
           onSave={(agents) => updateAgents(agentsTarget.id, agents)}
+        />
+      )}
+
+      {loginTarget && (
+        <OrcaAgentLoginDialog
+          key={loginTarget.server.id}
+          server={loginTarget.server}
+          initialAgent={loginTarget.agent}
+          onOpenChange={(v) => { if (!v) setLoginTarget(null); }}
+          onSucceeded={() => { void checkServer(loginTarget.server.id, true); void refresh(); }}
+          onRecheck={() => checkServer(loginTarget.server.id)}
+        />
+      )}
+
+      {quotaTarget && (
+        <OrcaQuotaDialog
+          key={quotaTarget.id}
+          server={quotaTarget}
+          onOpenChange={(v) => { if (!v) setQuotaTarget(null); }}
         />
       )}
 

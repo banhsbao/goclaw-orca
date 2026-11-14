@@ -114,5 +114,54 @@
       "planningLimit": "Only one Planning agent is allowed",
       "descriptionTooLong": "description must be {{maxLen}} characters or fewer"
     }
+  },
+  "login": {
+    "signIn": "Sign in",
+    "title": "Sign in coding agent on {{label}}",
+    "description": "Sign an agent in on the Orca host. Open the link, finish in the browser, then paste any code back here.",
+    "label": "Account label (optional)",
+    "start": "Start",
+    "cancel": "Cancel login",
+    "close": "Close",
+    "again": "Try again",
+    "copy": "Copy",
+    "openLink": "Open sign-in link",
+    "deviceCode": "Device code",
+    "inputPlaceholder": "Paste the code here",
+    "send": "Send",
+    "showOutput": "Show output",
+    "hideOutput": "Hide output",
+    "fallbackHint": "Or run this command on the Orca host, then recheck:",
+    "recheck": "Recheck",
+    "removeAccount": "Remove account",
+    "removeTitle": "Remove account",
+    "removeDescription": "Remove this {{agent}} account from the Orca host?",
+    "removeFailed": "Could not remove account",
+    "state": {
+      "starting": "Starting sign-in...",
+      "awaiting_browser": "Waiting for you to finish in the browser...",
+      "awaiting_input": "Waiting for the code you copied from the browser.",
+      "succeeded": "Signed in.",
+      "failed": "Sign-in failed.",
+      "expired": "Sign-in expired."
+    }
+  },
+  "quota": {
+    "open": "Check quotas",
+    "title": "Usage quotas on {{label}}",
+    "description": "Rate-limit usage of the coding agents signed in on this Orca host.",
+    "loading": "Loading quotas...",
+    "empty": "No signed-in coding agents with quota data.",
+    "noData": "No quota data",
+    "noWindows": "No quota windows reported",
+    "refresh": "Refresh",
+    "used": "{{percent}}% used",
+    "updatedAt": "Updated {{time}}",
+    "windows": {
+      "session": "Session",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "fableWeekly": "Fable weekly"
+    }
   }
 }

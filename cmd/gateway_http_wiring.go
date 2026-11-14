@@ -397,7 +397,9 @@ func (d *gatewayDeps) wireHTTPHandlersOnServer(
 	}
 
 	if d.pgStores.OrcaServers != nil {
-		d.server.SetOrcaServersHandler(httpapi.NewOrcaServersHandler(d.pgStores.OrcaServers, d.pgStores.Tenants, orcaserver.NewChecker()))
+		orcaH := httpapi.NewOrcaServersHandler(d.pgStores.OrcaServers, d.pgStores.Tenants, orcaserver.NewChecker())
+		orcaH.EnableLogin(context.Background())
+		d.server.SetOrcaServersHandler(orcaH)
 	}
 
 	// Seed + apply builtin tool disables

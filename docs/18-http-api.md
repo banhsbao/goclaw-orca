@@ -1430,8 +1430,14 @@ binary at the lowest precedence. Tenant owner or admin only. See the
 | `GET` | `/v1/orca-servers/{id}` | Get one |
 | `PUT` | `/v1/orca-servers/{id}` | Update `description` and/or `pairing_code` |
 | `DELETE` | `/v1/orca-servers/{id}` | Delete (`204`) |
-| `POST` | `/v1/orca-servers/{id}/check` | Run `orca status --json` and `orca account list --json` now, reset `unhealthy` agents, and return the updated row |
+| `POST` | `/v1/orca-servers/{id}/check` | Run `orca status --json` now and read `orca account list --json` through a host terminal, reset `unhealthy` agents, and return the updated row |
 | `PUT` | `/v1/orca-servers/{id}/agents` | Replace the coding-agent list (`{"agents": [...]}`); drops health for removed keys and for entries whose agent or model changed |
+| `GET` | `/v1/orca-servers/{id}/accounts` | Coding-agent accounts on the Orca host (`{"agents": {agent: {accounts, activeAccountId, signedIn}}, "rateLimits": {agent: {status, session?, weekly?, monthly?, fableWeekly?, error?, updatedAt}}}`), read through a terminal on the host; `rateLimits` carries quota usage per window and only lists agents with data |
+| `DELETE` | `/v1/orca-servers/{id}/accounts/{agent}/{accountId}` | Remove an `opencode` or `devin` account (`204`) |
+| `POST` | `/v1/orca-servers/{id}/logins` | Start a sign-in (`{"agent": "claude\|codex\|opencode\|devin", "label"?}`), runs `orca account add` in a host terminal; one session per server and agent, 10 minute TTL |
+| `GET` | `/v1/orca-servers/{id}/logins/{sid}` | Poll: `{sessionId, agent, state, url?, code?, promptsInput, tail, error?, command}`; `state` is `starting\|awaiting_browser\|awaiting_input\|succeeded\|failed\|expired` |
+| `POST` | `/v1/orca-servers/{id}/logins/{sid}/input` | Send a pasted auth code (`{"text"}`, max 2 KiB, `204`) |
+| `DELETE` | `/v1/orca-servers/{id}/logins/{sid}` | Cancel and close the terminal (`204`) |
 
 Responses carry `id`, `label`, `description`, `has_pairing_code`, `last_status`
 (`unknown|healthy|unhealthy|error|cli_missing`), `last_runtime_state`, `last_error`,
